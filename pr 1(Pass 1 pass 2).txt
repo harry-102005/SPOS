@@ -1,0 +1,152 @@
+import java.util.*;
+
+public class TwoPassAssembler {
+    public static void main(String[] args) {
+
+        // ----- SAMPLE ASSEMBLY INPUT -----
+        // Each line: LABEL OPCODE OPERAND
+        String code[] = {
+            "START 100",
+            "MOVER AREG,NUM",
+            "ADD AREG,VALUE",
+            "MOVEM AREG,RESULT",
+            "VALUE DS 1",
+            "NUM DC 5",
+            "RESULT DS 1",
+            "END"
+        };
+
+        // Data structures
+        Map<String, Integer> symbolTable = new HashMap<>();
+        List<String> intermediate = new ArrayList<>();
+
+        int locctr = 0;
+
+        // ----- PASS-I -----
+        System.out.println("=== PASS I ===");
+        for (String line : code) {
+            String[] parts = line.split("[ ,]+"); // split by space or comma
+
+            if (parts[0].equalsIgnoreCase("START")) {
+                locctr = Integer.parseInt(parts[1]);
+                intermediate.add("(AD,01) (C," + locctr + ")");
+            } else if (parts[0].equalsIgnoreCase("END")) {
+                intermediate.add("(AD,02)");
+            } else if (parts[1].equalsIgnoreCase("DS")) { // Declare Storage
+                symbolTable.put(parts[0], locctr);
+                intermediate.add("(DL,02) (C," + parts[2] + ")");
+                locctr += Integer.parseInt(parts[2]);
+            } else if (parts[1].equalsIgnoreCase("DC")) { // Declare Constant
+                symbolTable.put(parts[0], locctr);
+                intermediate.add("(DL,01) (C," + parts[2] + ")");
+                locctr++;
+            } else { // Imperative statements
+                intermediate.add("(IS," + parts[0] + ") " + parts[1] + " " + parts[2]);
+                locctr++;
+            }
+        }
+
+        // Display Symbol Table
+        System.out.println("\nSymbol Table:");
+        for (Map.Entry<String, Integer> e : symbolTable.entrySet())
+            System.out.println(e.getKey() + " -> " + e.getValue());
+
+        // Display Intermediate Code
+        System.out.println("\nIntermediate Code:");
+        for (String s : intermediate)
+            System.out.println(s);
+
+        // ----- PASS-II -----
+        System.out.println("\n=== PASS II ===");
+        System.out.println("Machine Code:");
+        for (String line : intermediate) {
+            if (line.startsWith("(IS")) {
+                // Example translation (very simple)
+                System.out.println("Opcode " + line.substring(4, 6) + " generated");
+            } else if (line.startsWith("(DL")) {
+                System.out.println("Data Definition: " + line);
+            } else if (line.startsWith("(AD")) {
+                System.out.println("Assembler Directive: " + line);
+            }
+        }
+    }
+}
+
+
+//THEORY
+
+
+🧠 THEORY OF TWO-PASS ASSEMBLER
+🔹 Aim:
+
+Design suitable data structures and implement Pass-I and Pass-II of a Two-Pass Assembler for a pseudo-machine.
+
+🔹 Objectives:
+
+To understand how an assembler converts assembly language into machine code.
+
+To simulate the working of Pass-I and Pass-II using suitable data structures.
+
+🔹 What is an Assembler?
+
+An assembler is a program that converts assembly language into machine code (binary).
+Assembly programs use mnemonics (like MOV, ADD, SUB) and labels, which need to be converted into opcodes and addresses.
+
+Example:
+
+MOVER AREG, NUM
+
+
+👉 converted into → machine instruction like 01 201
+(where 01 = opcode for MOVER, and 201 = address of NUM).
+
+🔹 Need for Two Passes
+Pass	Purpose
+Pass I	To scan the source code, build the symbol table, and generate intermediate code.
+Pass II	To use the intermediate code and symbol table to produce the final machine code.
+🔹 Pass I Functions
+
+Assign addresses to all statements.
+
+Build a Symbol Table for labels and variables.
+
+Generate Intermediate Code (IC) — showing opcodes and operands symbolically.
+
+Output of Pass-I:
+
+Symbol Table
+
+Intermediate Code
+
+🔹 Pass II Functions
+
+Take Symbol Table + Intermediate Code as input.
+
+Replace symbols with their actual addresses.
+
+Generate Final Machine Code.
+
+Output of Pass-II:
+
+Machine Code
+
+🔹 Assembler Directives (Pseudo Instructions)
+
+Directives guide the assembler, not the machine:
+
+Directive	Meaning
+START	Beginning of program; initializes location counter.
+END	Marks end of program.
+DC	Declare Constant.
+DS	Declare Storage.
+🔹 Imperative Statements
+
+Actual machine operations like:
+
+MOVER, MOVEM, ADD, SUB
+
+🔹 Data Structures Used
+Data Structure	Purpose
+Symbol Table (HashMap)	To store labels and their addresses.
+Intermediate Code (ArrayList)	To store instruction info for Pass-II.
+Location Counter (int)	To track current memory location.

@@ -1,0 +1,105 @@
+import java.util.*;
+
+public class PriorityNonPreemptive {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of processes: ");
+        int n = sc.nextInt();
+
+        int pid[] = new int[n]; // Process ID
+        int bt[] = new int[n];  // Burst Time
+        int pr[] = new int[n];  // Priority
+        int wt[] = new int[n];  // Waiting Time
+        int tat[] = new int[n]; // Turnaround Time
+
+        for (int i = 0; i < n; i++) {
+            System.out.print("Enter Burst Time for Process " + (i + 1) + ": ");
+            bt[i] = sc.nextInt();
+            System.out.print("Enter Priority for Process " + (i + 1) + ": ");
+            pr[i] = sc.nextInt();
+            pid[i] = i + 1;
+        }
+
+        // Sort processes based on priority (lower number = higher priority)
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = i + 1; j < n; j++) {
+                if (pr[i] > pr[j]) {
+                    int temp = pr[i]; pr[i] = pr[j]; pr[j] = temp;
+                    temp = bt[i]; bt[i] = bt[j]; bt[j] = temp;
+                    temp = pid[i]; pid[i] = pid[j]; pid[j] = temp;
+                }
+            }
+        }
+
+        wt[0] = 0;
+        for (int i = 1; i < n; i++)
+            wt[i] = wt[i - 1] + bt[i - 1];
+
+        for (int i = 0; i < n; i++)
+            tat[i] = wt[i] + bt[i];
+
+        System.out.println("\nProcess\tBT\tPriority\tWT\tTAT");
+        for (int i = 0; i < n; i++)
+            System.out.println("P" + pid[i] + "\t" + bt[i] + "\t" + pr[i] + "\t\t" + wt[i] + "\t" + tat[i]);
+
+        float avgWT = 0, avgTAT = 0;
+        for (int i = 0; i < n; i++) {
+            avgWT += wt[i];
+            avgTAT += tat[i];
+        }
+
+        System.out.println("\nAverage Waiting Time = " + (avgWT / n));
+        System.out.println("Average Turnaround Time = " + (avgTAT / n));
+        sc.close();
+    }
+}
+//
+🧠 THEORY
+🔹 Aim:
+
+To simulate the Priority (Non-Preemptive) CPU Scheduling Algorithm and calculate Waiting Time (WT) and Turnaround Time (TAT) for each process.
+
+🔹 Objective:
+
+To understand priority-based CPU scheduling.
+
+To simulate non-preemptive scheduling where the process with the highest priority runs first.
+
+To calculate performance metrics like average waiting and turnaround times.
+
+🔹 Introduction:
+
+In Priority Scheduling, each process is assigned a priority number.
+The CPU is allocated to the process with the highest priority (smallest number).
+
+In the Non-Preemptive version, once a process starts execution, it cannot be interrupted until it completes.
+
+🔹 Key Characteristics:
+Property	Description
+Scheduling Type	Non-Preemptive
+Basis	Priority (lower number → higher priority)
+Decision	Based on which process has the highest priority
+Goal	Reduce waiting and turnaround times
+🔹 Important Terms
+Term	Meaning
+Burst Time (BT)	CPU time required by process.
+Priority (PR)	Defines importance of a process.
+Waiting Time (WT)	Time spent waiting before execution.
+Turnaround Time (TAT)	Total time from arrival to completion.
+
+🔹 Algorithm (Step-by-Step):
+
+Start the program.
+
+Input the number of processes.
+
+For each process, input Burst Time and Priority.
+
+Sort all processes based on Priority (lower = higher priority).
+
+Compute Waiting Time (WT) and Turnaround Time (TAT) using formulas.
+
+Display results and compute average WT and average TAT.
+
+Stop the program.

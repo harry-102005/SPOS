@@ -1,0 +1,89 @@
+import java.util.*;
+
+public class BestFit {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of memory blocks: ");
+        int nb = sc.nextInt();
+        int blockSize[] = new int[nb];
+        System.out.println("Enter size of each block:");
+        for (int i = 0; i < nb; i++) blockSize[i] = sc.nextInt();
+
+        System.out.print("Enter number of processes: ");
+        int np = sc.nextInt();
+        int processSize[] = new int[np];
+        System.out.println("Enter size of each process:");
+        for (int i = 0; i < np; i++) processSize[i] = sc.nextInt();
+
+        int allocation[] = new int[np];
+        Arrays.fill(allocation, -1);
+
+        // Best Fit logic
+        for (int i = 0; i < np; i++) {
+            int bestIdx = -1;
+            for (int j = 0; j < nb; j++) {
+                if (blockSize[j] >= processSize[i]) {
+                    if (bestIdx == -1 || blockSize[j] < blockSize[bestIdx])
+                        bestIdx = j;
+                }
+            }
+
+            if (bestIdx != -1) {
+                allocation[i] = bestIdx;
+                blockSize[bestIdx] -= processSize[i];
+            }
+        }
+
+        // Display output
+        System.out.println("\nProcess No.\tProcess Size\tBlock Allocated");
+        for (int i = 0; i < np; i++) {
+            System.out.print("P" + (i + 1) + "\t\t" + processSize[i] + "\t\t");
+            if (allocation[i] != -1)
+                System.out.println("Block " + (allocation[i] + 1));
+            else
+                System.out.println("Not Allocated");
+        }
+
+        sc.close();
+    }
+}
+//
+🧠 THEORY
+🔹 Aim:
+
+To simulate Best Fit Memory Allocation Strategy for dynamic partitioned memory management.
+
+🔹 Objective:
+
+To allocate processes to memory blocks using the best possible fit to minimize internal fragmentation.
+
+To understand how Best Fit compares with First Fit and Worst Fit.
+
+🔹 Introduction:
+
+In Best Fit Allocation, the operating system allocates a process to the smallest available memory block that is large enough to hold the process.
+
+This helps in reducing wastage of memory (internal fragmentation) by finding the “best fitting” block.
+
+🔹 Algorithm (Step-by-Step):
+
+Start the program.
+
+Input the number and sizes of memory blocks.
+
+Input the number and sizes of processes.
+
+For each process:
+
+Find all blocks large enough to hold it.
+
+Choose the smallest possible block that fits.
+
+Allocate process and reduce the block size.
+
+If no suitable block is found, mark the process as Not Allocated.
+
+Display the allocation results.
+
+Stop.

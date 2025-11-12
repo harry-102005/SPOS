@@ -1,0 +1,131 @@
+import java.util.*;
+
+public class FCFSPageReplacement {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        
+        System.out.print("Enter number of pages: ");
+        int n = sc.nextInt();
+        int pages[] = new int[n];
+        System.out.println("Enter page reference string:");
+        for (int i = 0; i < n; i++) pages[i] = sc.nextInt();
+        
+        System.out.print("Enter number of frames: ");
+        int f = sc.nextInt();
+        int frames[] = new int[f];
+        Arrays.fill(frames, -1);
+        
+        int index = 0, pageFaults = 0;
+        
+        for (int p : pages) {
+            boolean found = false;
+            for (int x : frames) if (x == p) found = true;
+            
+            if (!found) {  // Page Fault occurs
+                frames[index] = p;
+                index = (index + 1) % f;
+                pageFaults++;
+            }
+        }
+        
+        System.out.println("\nTotal Page Faults = " + pageFaults);
+        sc.close();
+    }
+}
+//
+🧠 THEORY
+🔹 Aim:
+
+To simulate First Come First Serve (FCFS) Page Replacement Algorithm and calculate the number of page faults for a given reference string.
+
+🔹 Objective:
+
+To understand page replacement in memory management.
+
+To simulate how pages are loaded and replaced in FCFS order.
+
+🔹 Definition:
+
+Page Replacement:
+When a new page needs to be loaded into memory but all frames are full, the OS must decide which page to remove. This is called page replacement.
+
+Page Fault:
+Occurs when a page requested by the CPU is not found in memory, forcing the OS to load it from secondary storage.
+
+Frame:
+A fixed-size block of main memory that can hold one page.
+
+🔹 FCFS Page Replacement Algorithm:
+
+In FCFS (First Come First Serve) page replacement,
+the oldest page (the one that came first) is removed when a new page needs to be loaded.
+
+It uses a FIFO (Queue) approach —
+the page that entered memory first will be replaced first.
+
+🔹 Algorithm (Step-by-Step):
+
+Start.
+
+Input the number of frames and the page reference string.
+
+Initialize an empty queue to store pages currently in memory.
+
+For each page in the reference string:
+
+If the page is already in memory, continue (no page fault).
+
+Else:
+
+If there is space in memory, insert the page.
+
+If memory is full, remove the oldest page (front of queue) and insert the new one.
+
+Increment the page fault count.
+
+Display the page fault count and frame contents after each step.
+
+Stop.
+
+//
+🔹 Advantages:
+
+✅ Simple and easy to implement.
+✅ Uses basic FIFO queue — no complex data structures.
+
+🔹 Disadvantages:
+
+❌ Does not consider page usage frequency.
+❌ Can replace frequently used pages unnecessarily.
+❌ May lead to Belady’s Anomaly — increasing frames may increase page faults.
+
+🔹 Applications:
+
+Used in simple systems or for teaching basic page replacement concepts.
+
+Helps understand paging behavior before studying advanced algorithms (like LRU, Optimal).
+
+🎯 Conclusion:
+
+The FCFS Page Replacement Algorithm replaces pages in the order they arrived, without considering future or past usage.
+It is simple but inefficient, as it may remove frequently used pages, causing more page faults.
+
+🧩 Key Definitions (for Viva)
+Term	Definition
+Page	Fixed-size portion of a process stored in secondary memory.
+Frame	Fixed-size block of physical memory used to store a page.
+Page Fault	Occurs when a page is not found in main memory.
+Hit	When the requested page is already present in memory.
+Hit Ratio	Fraction of memory accesses that result in a hit.
+Belady’s Anomaly	In some cases (like FCFS), increasing frames increases page faults.
+Replacement Policy	Rule that determines which page to remove when memory is full.
+🧩 Viva Questions and Answers
+Question	Answer
+What is FCFS Page Replacement?	Pages are replaced in the order they entered memory (FIFO).
+What data structure is used?	Queue (FIFO).
+What is a page fault?	When the requested page is not in memory.
+What happens when memory is full?	The oldest page (first in queue) is replaced.
+Does FCFS consider frequency of page use?	No, it replaces blindly based on order.
+What is Belady’s anomaly?	A situation where increasing frames increases page faults.
+Advantage of FCFS?	Simple and easy to implement.
+Disadvantage of FCFS?	High page fault rate; may remove frequently used pages.

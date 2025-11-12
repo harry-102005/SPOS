@@ -1,0 +1,91 @@
+import java.util.*;
+
+public class LRUPageReplacement {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of frames: ");
+        int framesCount = sc.nextInt();
+
+        System.out.print("Enter number of pages: ");
+        int n = sc.nextInt();
+
+        int pages[] = new int[n];
+        System.out.println("Enter page reference string:");
+        for (int i = 0; i < n; i++)
+            pages[i] = sc.nextInt();
+
+        ArrayList<Integer> frames = new ArrayList<>();
+        int pageFaults = 0;
+
+        for (int i = 0; i < n; i++) {
+            int currentPage = pages[i];
+
+            if (frames.contains(currentPage)) {
+                // Page hit → move page to most recently used position
+                frames.remove((Integer) currentPage);
+                frames.add(currentPage);
+            } else {
+                // Page fault
+                pageFaults++;
+                if (frames.size() == framesCount)
+                    frames.remove(0); // remove least recently used
+                frames.add(currentPage);
+            }
+
+            System.out.println("After page " + currentPage + " → " + frames);
+        }
+
+        System.out.println("\nTotal Page Faults = " + pageFaults);
+        sc.close();
+    }
+}
+//
+🧠 THEORY
+🔹 Aim:
+
+To simulate the Least Recently Used (LRU) Page Replacement Algorithm used in virtual memory management.
+
+🔹 Objective:
+
+To implement and understand how pages are replaced using the LRU strategy.
+
+To measure the number of page faults in a given reference string.
+
+🔹 Introduction:
+
+In a paging system, when a page is needed but not present in memory (a page fault occurs),
+the operating system must replace one of the existing pages.
+
+The LRU algorithm replaces the page that has not been used for the longest time (i.e., least recently used).
+
+🔹 Working Principle:
+
+Maintain a record of when each page was last used.
+
+When a new page must be loaded and memory is full:
+→ Replace the page that was used least recently.
+
+🔹 Algorithm (Step-by-Step):
+
+Start.
+
+Input number of frames and pages.
+
+For each page in reference string:
+
+If page is in frame → Hit (no fault).
+
+Else → Page Fault occurs.
+
+If frames are not full → insert the page.
+
+Else → remove the least recently used page.
+
+Update page usage order.
+
+Count total page faults.
+
+Display results.
+
+Stop.

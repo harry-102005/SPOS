@@ -1,0 +1,147 @@
+import java.util.*;
+
+public class MemoryPlacement {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of memory blocks: ");
+        int nb = sc.nextInt();
+        int blockSize[] = new int[nb];
+        System.out.println("Enter block sizes:");
+        for (int i = 0; i < nb; i++) blockSize[i] = sc.nextInt();
+
+        System.out.print("Enter number of processes: ");
+        int np = sc.nextInt();
+        int processSize[] = new int[np];
+        System.out.println("Enter process sizes:");
+        for (int i = 0; i < np; i++) processSize[i] = sc.nextInt();
+
+        // Menu
+        System.out.println("\n1. First Fit\n2. Best Fit\n3. Worst Fit\n4. Next Fit");
+        System.out.print("Choose Strategy: ");
+        int choice = sc.nextInt();
+
+        int allocation[] = new int[np];
+        Arrays.fill(allocation, -1);
+        int lastPos = 0; // for Next Fit
+
+        switch (choice) {
+            case 1: // First Fit
+                for (int i = 0; i < np; i++) {
+                    for (int j = 0; j < nb; j++) {
+                        if (blockSize[j] >= processSize[i]) {
+                            allocation[i] = j;
+                            blockSize[j] -= processSize[i];
+                            break;
+                        }
+                    }
+                }
+                break;
+
+            case 2: // Best Fit
+                for (int i = 0; i < np; i++) {
+                    int best = -1;
+                    for (int j = 0; j < nb; j++) {
+                        if (blockSize[j] >= processSize[i]) {
+                            if (best == -1 || blockSize[j] < blockSize[best])
+                                best = j;
+                        }
+                    }
+                    if (best != -1) {
+                        allocation[i] = best;
+                        blockSize[best] -= processSize[i];
+                    }
+                }
+                break;
+
+            case 3: // Worst Fit
+                for (int i = 0; i < np; i++) {
+                    int worst = -1;
+                    for (int j = 0; j < nb; j++) {
+                        if (blockSize[j] >= processSize[i]) {
+                            if (worst == -1 || blockSize[j] > blockSize[worst])
+                                worst = j;
+                        }
+                    }
+                    if (worst != -1) {
+                        allocation[i] = worst;
+                        blockSize[worst] -= processSize[i];
+                    }
+                }
+                break;
+
+            case 4: // Next Fit
+                for (int i = 0; i < np; i++) {
+                    boolean allocated = false;
+                    for (int j = 0; j < nb; j++) {
+                        int index = (lastPos + j) % nb;
+                        if (blockSize[index] >= processSize[i]) {
+                            allocation[i] = index;
+                            blockSize[index] -= processSize[i];
+                            lastPos = index;
+                            allocated = true;
+                            break;
+                        }
+                    }
+                    if (!allocated) lastPos = 0;
+                }
+                break;
+        }
+
+        System.out.println("\nProcess No.\tProcess Size\tBlock Allocated");
+        for (int i = 0; i < np; i++) {
+            System.out.print((i + 1) + "\t\t" + processSize[i] + "\t\t");
+            if (allocation[i] != -1)
+                System.out.println(allocation[i] + 1);
+            else
+                System.out.println("Not Allocated");
+        }
+
+        sc.close();
+    }
+}
+//
+🧠 THEORY
+🔹 Aim:
+
+To simulate various Memory Placement (Allocation) Strategies — First Fit, Best Fit, Next Fit, and Worst Fit — and allocate processes to memory blocks efficiently.
+
+🔹 Objective:
+
+To understand how operating systems allocate memory dynamically.
+
+To simulate and compare different allocation strategies.
+
+🔹 Introduction:
+
+In contiguous memory allocation, processes are placed into available memory blocks based on their size.
+When a process arrives, the OS must decide where to place it in memory.
+Different strategies determine how this decision is made.
+
+🔹 Types of Memory Placement Strategies
+Strategy	Description
+First Fit	Allocate the first available memory block that is large enough.
+Best Fit	Allocate the smallest possible block that fits the process (minimizes wastage).
+Worst Fit	Allocate the largest available block to the process (leaves large remainders).
+Next Fit	Similar to First Fit but starts searching from the last allocated position (circular allocation).
+🔹 Algorithm (Common Steps)
+
+Start program.
+
+Input number of memory blocks and their sizes.
+
+Input number of processes and their sizes.
+
+Choose allocation method (First/Best/Worst/Next).
+
+For each process:
+
+Find suitable block based on method.
+
+If found → allocate & reduce block size.
+
+Else → mark process as Not Allocated.
+
+Display allocation results.
+
+Stop.

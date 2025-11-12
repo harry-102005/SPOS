@@ -1,0 +1,97 @@
+import java.util.*;
+
+public class NextFit {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of memory blocks: ");
+        int nb = sc.nextInt();
+        int blockSize[] = new int[nb];
+        System.out.println("Enter size of each block:");
+        for (int i = 0; i < nb; i++) blockSize[i] = sc.nextInt();
+
+        System.out.print("Enter number of processes: ");
+        int np = sc.nextInt();
+        int processSize[] = new int[np];
+        System.out.println("Enter size of each process:");
+        for (int i = 0; i < np; i++) processSize[i] = sc.nextInt();
+
+        int allocation[] = new int[np];
+        Arrays.fill(allocation, -1);
+
+        int lastPos = 0; // keeps track of last allocated block position
+
+        // ---- Next Fit Algorithm ----
+        for (int i = 0; i < np; i++) {
+            boolean allocated = false;
+            for (int j = 0; j < nb; j++) {
+                int index = (lastPos + j) % nb; // circular search
+                if (blockSize[index] >= processSize[i]) {
+                    allocation[i] = index;
+                    blockSize[index] -= processSize[i];
+                    lastPos = index; // update last allocated position
+                    allocated = true;
+                    break;
+                }
+            }
+            if (!allocated)
+                lastPos = 0; // reset if process not allocated
+        }
+
+        // ---- Display Output ----
+        System.out.println("\nProcess No.\tProcess Size\tBlock Allocated");
+        for (int i = 0; i < np; i++) {
+            System.out.print("P" + (i + 1) + "\t\t" + processSize[i] + "\t\t");
+            if (allocation[i] != -1)
+                System.out.println("Block " + (allocation[i] + 1));
+            else
+                System.out.println("Not Allocated");
+        }
+
+        sc.close();
+    }
+}
+//
+🧠 THEORY
+🔹 Aim:
+
+To simulate Next Fit Memory Allocation Strategy in which the next allocation starts from the last allocated position in memory.
+
+🔹 Objective:
+
+To simulate dynamic memory allocation using Next Fit strategy.
+
+To understand how it differs from First Fit in efficiency and fragmentation.
+
+🔹 Introduction:
+
+In Next Fit Memory Allocation, memory is divided into variable-sized blocks.
+Each process is allocated to the first block that fits, starting from the last allocated position rather than the beginning of the block list.
+
+If the end of the memory is reached, the search continues from the start (circular search).
+
+🔹 Algorithm (Step-by-Step):
+
+Start the program.
+
+Input number and size of memory blocks.
+
+Input number and size of processes.
+
+Keep track of the last allocated block index.
+
+For each process:
+
+Search for a free block starting from the last allocated index.
+
+If found:
+
+Allocate the process.
+
+Update the last position.
+
+If no suitable block found, mark process as Not Allocated.
+
+Display results.
+
+Stop.

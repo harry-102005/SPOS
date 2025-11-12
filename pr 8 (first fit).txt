@@ -1,0 +1,89 @@
+import java.util.*;
+
+public class FirstFit {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of memory blocks: ");
+        int nb = sc.nextInt();
+        int blockSize[] = new int[nb];
+        System.out.println("Enter size of each block:");
+        for (int i = 0; i < nb; i++) blockSize[i] = sc.nextInt();
+
+        System.out.print("Enter number of processes: ");
+        int np = sc.nextInt();
+        int processSize[] = new int[np];
+        System.out.println("Enter size of each process:");
+        for (int i = 0; i < np; i++) processSize[i] = sc.nextInt();
+
+        int allocation[] = new int[np];
+        Arrays.fill(allocation, -1);
+
+        // ---- First Fit Algorithm ----
+        for (int i = 0; i < np; i++) {
+            for (int j = 0; j < nb; j++) {
+                if (blockSize[j] >= processSize[i]) {
+                    allocation[i] = j;
+                    blockSize[j] -= processSize[i];
+                    break; // Stop after finding the first suitable block
+                }
+            }
+        }
+
+        // ---- Display Results ----
+        System.out.println("\nProcess No.\tProcess Size\tBlock Allocated");
+        for (int i = 0; i < np; i++) {
+            System.out.print("P" + (i + 1) + "\t\t" + processSize[i] + "\t\t");
+            if (allocation[i] != -1)
+                System.out.println("Block " + (allocation[i] + 1));
+            else
+                System.out.println("Not Allocated");
+        }
+
+        sc.close();
+    }
+}
+//
+🧠 THEORY
+🔹 Aim:
+
+To simulate First Fit Memory Allocation Strategy used in operating systems for dynamic partition memory management.
+
+🔹 Objective:
+
+To allocate processes to memory blocks sequentially based on the first available fit.
+
+To understand how dynamic memory allocation works in OS.
+
+🔹 Introduction:
+
+In First Fit Allocation, each process is allocated the first memory block that is large enough to hold it.
+The search for a suitable block always starts from the beginning of the memory block list.
+
+This is a fast and simple allocation method but can lead to fragmentation over time.
+
+🔹 Algorithm (Step-by-Step):
+
+Start the program.
+
+Input the number and size of memory blocks.
+
+Input the number and size of processes.
+
+For each process:
+
+Scan memory blocks from the beginning.
+
+If a block is found that is large enough:
+
+Allocate the process to that block.
+
+Reduce the size of that block by the process size.
+
+Stop searching for that process (move to next process).
+
+If no suitable block is found → Not Allocated.
+
+Display allocation results.
+
+Stop the program.

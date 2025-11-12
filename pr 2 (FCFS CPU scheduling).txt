@@ -1,0 +1,222 @@
+import java.util.*;
+
+public class FCFS_CPU {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of processes: ");
+        int n = sc.nextInt();
+        int bt[] = new int[n];  // Burst Time
+        int wt[] = new int[n];  // Waiting Time
+        int tat[] = new int[n]; // Turnaround Time
+
+        System.out.println("Enter Burst Time for each process:");
+        for (int i = 0; i < n; i++) {
+            System.out.print("P" + (i + 1) + ": ");
+            bt[i] = sc.nextInt();
+        }
+
+        // Calculate Waiting Time
+        wt[0] = 0; // First process never waits
+        for (int i = 1; i < n; i++) {
+            wt[i] = wt[i - 1] + bt[i - 1];
+        }
+
+        // Calculate Turnaround Time
+        for (int i = 0; i < n; i++) {
+            tat[i] = wt[i] + bt[i];
+        }
+
+        // Display results
+        System.out.println("\nProcess\tBT\tWT\tTAT");
+        for (int i = 0; i < n; i++) {
+            System.out.println("P" + (i + 1) + "\t" + bt[i] + "\t" + wt[i] + "\t" + tat[i]);
+        }
+
+        // Calculate average WT and TAT
+        float avgWT = 0, avgTAT = 0;
+        for (int i = 0; i < n; i++) {
+            avgWT += wt[i];
+            avgTAT += tat[i];
+        }
+
+        System.out.println("\nAverage Waiting Time = " + (avgWT / n));
+        System.out.println("Average Turnaround Time = " + (avgTAT / n));
+        sc.close();
+    }
+}
+
+
+//
+🧠 THEORY
+🔹 Aim:
+
+To design and implement a program that simulates the First Come First Serve (FCFS) CPU scheduling algorithm and calculates Waiting Time (WT) and Turnaround Time (TAT) for each process.
+
+🔹 Objectives:
+
+To understand the working of CPU scheduling in operating systems.
+
+To simulate non-preemptive scheduling using FCFS.
+
+To calculate average waiting time and average turnaround time of processes.
+
+🔹 Introduction:
+
+CPU Scheduling is the process of determining which process will use the CPU next when multiple processes are ready to execute.
+The FCFS Scheduling Algorithm is the simplest scheduling technique, where:
+
+“The process that arrives first is executed first.”
+
+This scheduling policy follows the FIFO (First In First Out) principle — the first process to request the CPU gets it first.
+
+🔹 Characteristics of FCFS:
+
+Non-Preemptive: Once a process starts executing, it runs till completion.
+
+Simple and Easy: Uses a simple queue structure.
+
+Fair: Every process gets a chance in order of arrival.
+
+Can cause Convoy Effect: Long processes delay shorter ones.
+
+🔹 Important Terms:
+Term	Description
+Burst Time (BT)	Time required by a process to execute on CPU.
+Waiting Time (WT)	Time a process spends waiting in the ready queue.
+Turnaround Time (TAT)	Total time taken from process arrival to its completion.
+🔹 Formulas:
+
+Waiting Time (WT):
+
+𝑊
+𝑇
+[
+𝑖
+]
+=
+∑
+𝑗
+=
+0
+𝑖
+−
+1
+𝐵
+𝑇
+[
+𝑗
+]
+WT[i]=
+j=0
+∑
+i−1
+	​
+
+BT[j]
+
+(Sum of burst times of all previous processes)
+
+Turnaround Time (TAT):
+
+𝑇
+𝐴
+𝑇
+[
+𝑖
+]
+=
+𝑊
+𝑇
+[
+𝑖
+]
++
+𝐵
+𝑇
+[
+𝑖
+]
+TAT[i]=WT[i]+BT[i]
+
+Average Waiting Time (AWT):
+
+𝐴
+𝑊
+𝑇
+=
+∑
+𝑊
+𝑇
+[
+𝑖
+]
+𝑛
+AWT=
+n
+∑WT[i]
+	​
+
+
+Average Turnaround Time (ATAT):
+
+𝐴
+𝑇
+𝐴
+𝑇
+=
+∑
+𝑇
+𝐴
+𝑇
+[
+𝑖
+]
+𝑛
+ATAT=
+n
+∑TAT[i]
+	​
+
+🔹 Algorithm (Step-by-Step):
+
+Start the program.
+
+Read the number of processes (n).
+
+Input the Burst Time (BT) for each process.
+
+Set WT[0] = 0 (first process does not wait).
+
+Calculate Waiting Time for each process:
+WT[i] = WT[i-1] + BT[i-1]
+
+Calculate Turnaround Time:
+TAT[i] = WT[i] + BT[i]
+
+Compute Average WT and Average TAT.
+
+Display process details and averages.
+
+Stop the program.
+
+🔹 Example:
+Process	Burst Time (BT)	Waiting Time (WT)	Turnaround Time (TAT)
+P1	5	0	5
+P2	3	5	8
+P3	8	8	16
+
+Average WT = (0 + 5 + 8) / 3 = 4.33
+Average TAT = (5 + 8 + 16) / 3 = 9.67
+
+🔹 Gantt Chart:
+|  P1  |  P2  |   P3   |
+0      5      8       16
+
+🔹 Advantages:
+
+✅ Simple and easy to implement.
+✅ No process starvation (all processes get CPU).
+✅ Suitable for batch processing systems.
+
+🔹 Disadvantages:

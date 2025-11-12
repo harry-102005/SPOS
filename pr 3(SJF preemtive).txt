@@ -1,0 +1,256 @@
+import java.util.*;
+
+public class SJF_Preemptive {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of processes: ");
+        int n = sc.nextInt();
+
+        int pid[] = new int[n];      // Process IDs
+        int at[] = new int[n];       // Arrival Time
+        int bt[] = new int[n];       // Burst Time
+        int ct[] = new int[n];       // Completion Time
+        int tat[] = new int[n];      // Turnaround Time
+        int wt[] = new int[n];       // Waiting Time
+        int rem_bt[] = new int[n];   // Remaining Burst Time
+
+        for (int i = 0; i < n; i++) {
+            System.out.print("Enter Arrival Time of P" + (i + 1) + ": ");
+            at[i] = sc.nextInt();
+            System.out.print("Enter Burst Time of P" + (i + 1) + ": ");
+            bt[i] = sc.nextInt();
+            pid[i] = i + 1;
+            rem_bt[i] = bt[i];
+        }
+
+        int completed = 0, time = 0, minIndex = -1, min = Integer.MAX_VALUE;
+        boolean check = false;
+
+        while (completed != n) {
+            for (int i = 0; i < n; i++) {
+                if (at[i] <= time && rem_bt[i] < min && rem_bt[i] > 0) {
+                    min = rem_bt[i];
+                    minIndex = i;
+                    check = true;
+                }
+            }
+
+            if (!check) {
+                time++;
+                continue;
+            }
+
+            rem_bt[minIndex]--;
+            min = rem_bt[minIndex];
+
+            if (min == 0)
+                min = Integer.MAX_VALUE;
+
+            if (rem_bt[minIndex] == 0) {
+                completed++;
+                check = false;
+                ct[minIndex] = time + 1;
+
+                tat[minIndex] = ct[minIndex] - at[minIndex];
+                wt[minIndex] = tat[minIndex] - bt[minIndex];
+
+                if (wt[minIndex] < 0)
+                    wt[minIndex] = 0;
+            }
+
+            time++;
+        }
+
+        // Display results
+        System.out.println("\nProcess\tAT\tBT\tCT\tTAT\tWT");
+        for (int i = 0; i < n; i++) {
+            System.out.println("P" + pid[i] + "\t" + at[i] + "\t" + bt[i] + "\t" + ct[i] + "\t" + tat[i] + "\t" + wt[i]);
+        }
+
+        float avgWT = 0, avgTAT = 0;
+        for (int i = 0; i < n; i++) {
+            avgWT += wt[i];
+            avgTAT += tat[i];
+        }
+
+        System.out.println("\nAverage Waiting Time = " + (avgWT / n));
+        System.out.println("Average Turnaround Time = " + (avgTAT / n));
+        sc.close();
+    }
+}
+
+//
+🧠 THEORY
+🔹 Aim:
+
+To simulate Shortest Job First (SJF) — Preemptive CPU Scheduling Algorithm and calculate Waiting Time (WT) and Turnaround Time (TAT) for each process.
+
+🔹 Objectives:
+
+To understand CPU scheduling using the SJF (Shortest Job First) approach.
+
+To learn how preemption affects scheduling and waiting time.
+
+To compute performance metrics like WT and TAT.
+
+🔹 Introduction:
+
+The Shortest Job First (SJF) scheduling algorithm selects the process that has the smallest burst time among all available processes in the ready queue.
+
+There are two versions:
+
+Non-Preemptive SJF → Once a process starts, it completes execution.
+
+Preemptive SJF (SRTF) → The currently running process may be preempted if a new process arrives with a shorter remaining burst time.
+
+🔹 Key Characteristics:
+Property	Description
+Type	Preemptive Scheduling
+Basis of Selection	Shortest Remaining Burst Time
+Goal	Minimize average waiting time
+Optimal?	Yes, if all processes are known in advance
+🔹 Important Terms
+Term	Description
+Arrival Time (AT)	Time at which process enters the ready queue.
+Burst Time (BT)	Total time required by a process on CPU.
+Completion Time (CT)	Time at which process finishes execution.
+Turnaround Time (TAT)	Time between arrival and completion. (TAT = CT - AT)
+Waiting Time (WT)	Time spent waiting in the ready queue. (WT = TAT - BT)
+🔹 Algorithm (Step-by-Step)
+
+Start the program.
+
+Input number of processes, and for each process, input Arrival Time and Burst Time.
+
+Initialize:
+
+Remaining Time = Burst Time
+
+Time = 0
+
+Select the process with shortest remaining time among all arrived processes.
+
+Execute that process for 1 time unit.
+
+If a new process arrives with smaller remaining time, preempt the current one.
+
+Repeat until all processes are completed.
+
+Calculate CT, TAT, and WT for all processes.
+
+Display results and compute averages.
+
+🔹 Formulas:
+𝑇
+𝐴
+𝑇
+[
+𝑖
+]
+=
+𝐶
+𝑇
+[
+𝑖
+]
+−
+𝐴
+𝑇
+[
+𝑖
+]
+TAT[i]=CT[i]−AT[i]
+𝑊
+𝑇
+[
+𝑖
+]
+=
+𝑇
+𝐴
+𝑇
+[
+𝑖
+]
+−
+𝐵
+𝑇
+[
+𝑖
+]
+WT[i]=TAT[i]−BT[i]
+𝐴
+𝑣
+𝑔
+_
+𝑊
+𝑇
+=
+∑
+𝑊
+𝑇
+[
+𝑖
+]
+𝑛
+,
+𝐴
+𝑣
+𝑔
+_
+𝑇
+𝐴
+𝑇
+=
+∑
+𝑇
+𝐴
+𝑇
+[
+𝑖
+]
+𝑛
+Avg_WT=
+n
+∑WT[i]
+	​
+
+,Avg_TAT=
+n
+∑TAT[i]
+	​
+
+🔹 Example
+Process	AT	BT	CT	TAT	WT
+P1	0	7	12	12	5
+P2	2	4	8	6	2
+P3	4	1	5	1	0
+
+Average WT = 2.33
+Average TAT = 6.33
+
+🔹 Gantt Chart
+|  P1  |  P2  |  P3  |  P2  |  P1  |
+0      2      4      5      8      12
+
+🔹 Advantages:
+
+✅ Minimizes average waiting time.
+✅ Provides optimal scheduling for known processes.
+
+🔹 Disadvantages:
+
+❌ Can cause starvation (long processes may never execute).
+❌ Hard to predict burst time accurately in real systems.
+❌ Complex to implement compared to FCFS.
+
+🔹 Applications:
+
+Used in systems where predictable job lengths are known (like batch jobs).
+
+Good for time-sensitive systems that require optimal CPU utilization.
+
+🎯 Conclusion:
+
+The SJF Preemptive (SRTF) CPU Scheduling Algorithm gives the minimum average waiting time compared to other algorithms, making it one of the most efficient scheduling techniques. However, it is not practical in all systems due to burst time prediction difficulty.
